@@ -1,43 +1,58 @@
 import { L } from "../layout.js";
 import { theme } from "../theme.js";
-import { log } from "../debug.js";
+import { go } from "../game.js";
+import { BattleScene } from "./battle.js";
+
+const battleConfig = {
+  location: "ice",
+  castle: "stone",
+  weapon: "cannon", //"machinegun",//"cannon"
+  weaponCount: 3,
+  spawnInterval: 1.2,
+  monsterPool: ["walker", "runner"],
+};
 
 export class MenuScene {
   constructor() {
-    this.taps = [];
+    this.btn = { x: L.w / 2 - 150, y: L.h / 2 - 40, w: 300, h: 80 };
+    this.hover = false;
   }
 
-  enter() {
-    log("menu: enter");
+  isInBtn(x, y) {
+    const b = this.btn;
+    return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
   }
 
-  exit() {
-    log("menu: exit");
-  }
+  enter() {}
 
-  update(dt) {
-    for (const t of this.taps) t.life -= dt;
-    this.taps = this.taps.filter((t) => t.life > 0);
-  }
+  exit() {}
+
+  update(dt) {}
 
   render(ctx) {
-    ctx.fillStyle = theme.dim;
-    ctx.font = "18px ui-monospace, monospace";
+    ctx.fillStyle = theme.fg;
+    ctx.font = "48px ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("тапни в любом месте", L.w / 2, L.h / 2);
+    ctx.fillText("TAVER DEFENSE", L.w / 2, L.h / 2 - 160);
 
-    for (const t of this.taps) {
-      const a = Math.min(1, t.life / 1.5);
-      ctx.fillStyle = `rgba(139,92,246,${a})`;
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, 40, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    const b = this.btn;
+    ctx.fillStyle = this.hover ? theme.panelHi : theme.panel;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+    ctx.fillStyle = theme.fg;
+    ctx.font = "28px ui-monospace, monospace";
+    ctx.fillText("Играть", L.w / 2, b.y + b.h / 2);
+  }
+
+  onPointerMove(x, y) {
+    this.hover = this.isInBtn(x, y);
   }
 
   onPointerDown(x, y) {
-    log("tap", x.toFixed(0), y.toFixed(0));
-    this.taps.push({ x, y, life: 1.5 });
+    if (this.isInBtn(x, y)) go(new BattleScene(battleConfig));
   }
 }

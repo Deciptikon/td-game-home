@@ -17,14 +17,14 @@ export function init(root) {
     const r = canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * L.w;
     const y = ((e.clientY - r.top) / r.height) * L.h;
-    current?.onPointerDown(x, y);
+    current?.onPointerDown?.(x, y);
   });
 
   canvas.addEventListener("pointerup", (e) => {
     const r = canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * L.w;
     const y = ((e.clientY - r.top) / r.height) * L.h;
-    current?.onPointerUp(x, y);
+    current?.onPointerUp?.(x, y);
   });
 
   window.addEventListener("keydown", (e) => current?.onKeyDown(e.key));
@@ -33,7 +33,7 @@ export function init(root) {
     const r = canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * L.w;
     const y = ((e.clientY - r.top) / r.height) * L.h;
-    current?.onPointerMove(x, y);
+    current?.onPointerMove?.(x, y);
   });
 
   canvas.addEventListener(
@@ -47,9 +47,9 @@ export function init(root) {
 }
 
 export function go(scene) {
-  current?.exit();
+  current?.exit?.();
   current = scene;
-  current.enter();
+  current?.enter?.();
 }
 
 export function push(scene) {
@@ -75,10 +75,10 @@ export function reset(scene) {
 function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-  current?.update(dt);
+  current?.update?.(dt);
   ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, L.w, L.h);
-  current?.render(ctx);
+  current?.render?.(ctx);
   drawLog(ctx);
   requestAnimationFrame(loop);
 }
