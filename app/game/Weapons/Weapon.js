@@ -1,9 +1,9 @@
 export class Weapon {
-  constructor(x, y, fireRate, damage) {
+  constructor(config, x, y) {
     this.x = x;
     this.y = y;
-    this.fireRate = fireRate;
-    this.damage = damage;
+    this.fireRate = config.fireRate;
+    this.damage = config.damage;
 
     this.angle = 0;
     this.aim = null;
@@ -13,7 +13,7 @@ export class Weapon {
   onPointerDown(x, y, bullets) {
     this.aim = { x, y };
     this.updateAngle();
-    this.cooldown = 0; // Сброс кулдауна для мгновенного выстрела
+    this.cooldown = 0;
     this.tryFire(bullets);
   }
 
@@ -40,24 +40,20 @@ export class Weapon {
     this.cooldown = 1 / this.fireRate;
   }
 
-  // Наследники переопределяют это
   fire(bullets) {
-    console.warn("Weapon.fire() must be implemented");
+    throw new Error("Weapon.fire() must be implemented");
   }
 
   updateAngle() {
     this.angle = Math.atan2(this.aim.y - this.y, this.aim.x - this.x);
   }
 
-  // Общая отрисовка корпуса и прицела
   render(ctx) {
-    // Корпус
     ctx.fillStyle = "#6d28d9";
     ctx.beginPath();
     ctx.arc(this.x, this.y, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ствол
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
@@ -65,7 +61,6 @@ export class Weapon {
     ctx.fillRect(0, -5, 40, 10);
     ctx.restore();
 
-    // Линия прицела
     if (this.aim) {
       ctx.strokeStyle = "rgba(167,139,250,0.25)";
       ctx.lineWidth = 1;

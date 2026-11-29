@@ -1,36 +1,28 @@
 import { Castle } from "../Castle.js";
+import { L } from "../../../layout.js";
 
 export class WoodFort extends Castle {
-  constructor(x, y) {
-    super(x, y, 80, 1); // 80 HP, 1 броня
-    this.width = 80; // Узкий
+  constructor(config) {
+    super(config);
   }
 
   render(ctx) {
-    // Деревянный цвет
-    ctx.fillStyle = "#854d0e";
-    ctx.fillRect(
-      this.x - this.width / 2,
-      this.y - this.height / 2,
-      this.width,
-      this.height,
-    );
+    // Основа
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(0, 0, this.width, L.h);
 
-    const barW = this.width;
-    const p = this.hp / this.maxHp;
-    ctx.fillStyle = "#400";
-    ctx.fillRect(this.x - barW / 2, this.y - this.height / 2 - 20, barW, 8);
-    ctx.fillStyle = p > 0.3 ? "#22c55e" : "#ef4444";
-    ctx.fillRect(this.x - barW / 2, this.y - this.height / 2 - 20, barW * p, 8);
+    // Тень на правом краю
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(this.width - 10, 0, 10, L.h);
 
-    ctx.fillStyle = "#fff";
-    ctx.font = "14px ui-monospace, monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(
-      `${Math.ceil(this.hp)}/${this.maxHp}`,
-      this.x,
-      this.y - this.height / 2 - 32,
-    );
+    // Текстура досок (вертикальные полосы)
+    ctx.strokeStyle = "#92400e";
+    ctx.lineWidth = 2;
+    for (let x = 20; x < this.width; x += 30) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, L.h);
+      ctx.stroke();
+    }
   }
 }

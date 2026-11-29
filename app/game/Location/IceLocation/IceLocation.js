@@ -1,3 +1,4 @@
+import { L } from "../../../layout.js";
 import { Location } from "../Location.js";
 import { iceConfig } from "./config.js";
 
@@ -20,10 +21,10 @@ export class IceLocation extends Location {
     ctx.strokeStyle = "rgba(147,197,253,0.15)";
     ctx.lineWidth = 2;
     for (let i = 0; i < 12; i++) {
-      const x = (i * 137) % 1600;
+      const x = (i * L.vw) / 12;
       ctx.beginPath();
-      ctx.moveTo(x, 200);
-      ctx.lineTo(x + 60, 600);
+      ctx.moveTo(x, L.h * 0.1);
+      ctx.lineTo(x + 60, L.h * 0.9);
       ctx.stroke();
     }
   }

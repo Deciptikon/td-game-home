@@ -2,32 +2,29 @@ import { L } from "../../layout.js";
 import { createCastle } from "../Castle/index.js";
 import { createWeapon } from "../Weapons/index.js";
 import { createMonster } from "../Monster/index.js";
+import { monsterConfigs } from "../Monster/configs.js";
 
 export class Location {
   constructor(config) {
     this.config = config;
 
-    // Жёстко берем из конфига
-    this.castle = createCastle(config?.castle, 100, L.h / 2);
+    this.spawnInterval = config.location.spawnInterval;
+    this.monsterPool = config.location.monsterPool;
 
-    const weaponType = config?.weapon;
-    const weaponCount = config?.weaponCount;
+    this.castle = createCastle(config.castle);
 
-    this.weapons = [];
+    const weaponCount = config.castle.weaponCount;
     const spacing = 80;
     const startY = L.h / 2 - ((weaponCount - 1) * spacing) / 2;
 
+    this.weapons = [];
     for (let i = 0; i < weaponCount; i++) {
-      this.weapons.push(createWeapon(weaponType, 220, startY + i * spacing));
+      this.weapons.push(createWeapon(config.weapon, 220, startY + i * spacing));
     }
 
     this.monsters = [];
     this.bullets = [];
     this.spawnTimer = 0;
-
-    this.spawnInterval = config?.spawnInterval;
-    this.monsterPool = config?.monsterPool;
-
     this.kills = 0;
     this.gameOver = false;
   }
@@ -71,9 +68,14 @@ export class Location {
 
     for (const m of this.monsters) {
       if (m.dead) continue;
-      if (m.x < this.castle.x + this.castle.width / 2 + m.radius) {
-        m.dead = true;
-        this.castle.takeDamage(10);
+
+      if (m.x - m.radius < this.castle.width) {
+        m.x = this.castle.width + m.radius;
+
+        if (m.attackCooldown <= 0) {
+          this.castle.takeDamage(m.attackDamage);
+          m.attackCooldown = m.attackInterval;
+        }
       }
     }
   }
@@ -82,7 +84,20 @@ export class Location {
     const y = L.h / 2 + (Math.random() - 0.5) * 300;
     const type =
       this.monsterPool[Math.floor(Math.random() * this.monsterPool.length)];
-    this.monsters.push(createMonster(type, L.w + 40, y));
+
+    const base = monsterConfigs[type];
+
+    const config = {
+      type: type,
+      hp: base.hp,
+      speed: base.speed,
+      radius: base.radius,
+      color: base.color,
+      attackDamage: base.attackDamage,
+      attackInterval: base.attackInterval,
+    };
+
+    this.monsters.push(createMonster(config, L.vw + 40, y));
   }
 
   render(ctx) {
@@ -94,10 +109,10 @@ export class Location {
   }
 
   renderBackground(ctx) {
-    ctx.fillStyle = this.config?.bgColor;
-    ctx.fillRect(0, 0, L.w, L.h);
-    ctx.fillStyle = this.config?.groundColor;
-    ctx.fillRect(0, L.h / 2 - 200, L.w, 400);
+    ctx.fillStyle = this.config.location.bgColor;
+    ctx.fillRect(0, 0, L.vw, L.h);
+    ctx.fillStyle = this.config.location.groundColor;
+    ctx.fillRect(0, L.h / 2 - 200, L.vw, 400);
   }
 
   onPointerDown(x, y) {

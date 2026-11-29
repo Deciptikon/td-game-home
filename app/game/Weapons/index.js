@@ -6,11 +6,13 @@ const types = {
   cannon: Cannon,
 };
 
-export function createWeapon(type, x, y) {
+export function createWeapon(config, x, y) {
+  const type = config?.type;
   const WeaponClass = types[type];
+
   if (!WeaponClass) {
-    console.warn(`Неизвестный тип пушки: ${type}`);
-    return null; // Или можно создать базовую, но базовая не умеет стрелять
+    throw new Error(`Неизвестный тип пушки: ${type}`);
   }
-  return new WeaponClass(x, y);
+
+  return new WeaponClass(config, x, y);
 }

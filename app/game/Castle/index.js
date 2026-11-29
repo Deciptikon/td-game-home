@@ -7,11 +7,14 @@ const types = {
   wood: WoodFort,
 };
 
-export function createCastle(type, x, y) {
+export function createCastle(config) {
+  const type = config?.type;
   const CastleClass = types[type];
+
   if (!CastleClass) {
-    console.warn(`Неизвестный тип базы: ${type}, используем базовую`);
-    return new Castle(x, y, 100, 0);
+    throw new Error(`Неизвестный тип базы: ${type}`);
   }
-  return new CastleClass(x, y);
+
+  // Передаем весь объект конфига (с width, hp, armor) в класс
+  return new CastleClass(config);
 }

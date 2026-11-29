@@ -1,16 +1,22 @@
 export class Monster {
-  constructor(x, y, hp, speed) {
+  constructor(config, x, y) {
     this.x = x;
     this.y = y;
-    this.hp = hp;
-    this.maxHp = hp;
-    this.speed = speed;
-    this.radius = 16;
+    this.hp = config.hp;
+    this.maxHp = config.hp;
+    this.speed = config.speed;
+    this.radius = config.radius;
+    this.color = config.color;
+    this.attackDamage = config.attackDamage;
+    this.attackInterval = config.attackInterval;
+
+    this.attackCooldown = 0;
     this.dead = false;
   }
 
   update(dt) {
     this.x -= this.speed * dt;
+    if (this.attackCooldown > 0) this.attackCooldown -= dt;
   }
 
   takeDamage(amount) {
@@ -19,13 +25,11 @@ export class Monster {
   }
 
   render(ctx) {
-    // Отрисовка кружка
-    ctx.fillStyle = "#ef4444"; // По умолчанию красный
+    ctx.fillStyle = this.color;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Отрисовка полоски HP
     if (this.hp < this.maxHp) {
       const w = this.radius * 2;
       const p = this.hp / this.maxHp;

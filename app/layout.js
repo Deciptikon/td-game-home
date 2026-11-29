@@ -1,8 +1,9 @@
 export const L = {
   canvas: null,
   ctx: null,
-  w: 1600,
-  h: 900,
+  w: 1800, // Виртуальная ширина "мира"
+  h: 900, // Виртуальная высота (всегда вписывается по высоте экрана)
+  vw: 1800, // Видимая ширина (зависит от пропорций экрана)
   dpr: 1,
 
   init(canvas) {
@@ -16,19 +17,19 @@ export const L = {
   resize() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const s = Math.min(vw / this.w, vh / this.h);
 
-    const cw = Math.floor(this.w * s);
-    const ch = Math.floor(this.h * s);
+    // 1. Канвас на весь экран
+    this.canvas.style.width = vw + "px";
+    this.canvas.style.height = vh + "px";
+    this.canvas.width = Math.floor(vw * this.dpr);
+    this.canvas.height = Math.floor(vh * this.dpr);
 
-    this.canvas.style.width = cw + "px";
-    this.canvas.style.height = ch + "px";
-
-    this.canvas.width = Math.floor(cw * this.dpr);
-    this.canvas.height = Math.floor(ch * this.dpr);
-
-    const scale = (cw * this.dpr) / this.w;
+    // 2. Скейл строго по высоте. Привязка к левому краю (x=0)
+    const scale = (vh * this.dpr) / this.h;
     this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
     this.ctx.imageSmoothingEnabled = true;
+
+    // 3. Вычисляем, сколько виртуальных пикселей влезает по ширине
+    this.vw = (vw * this.dpr) / scale;
   },
 };

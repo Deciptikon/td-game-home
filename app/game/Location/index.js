@@ -8,7 +8,7 @@ const types = {
 };
 
 export function createLocation(config) {
-  const type = config?.location;
+  const type = config?.location?.type;
   const LocationClass = types[type];
 
   if (!LocationClass) {

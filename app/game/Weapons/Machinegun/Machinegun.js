@@ -2,8 +2,8 @@ import { Weapon } from "../Weapon.js";
 import { LightBullet } from "./LightBullet.js";
 
 export class Machinegun extends Weapon {
-  constructor(x, y) {
-    super(x, y, 8, 4); // fireRate, damage
+  constructor(config, x, y) {
+    super(config, x, y);
   }
 
   fire(bullets) {

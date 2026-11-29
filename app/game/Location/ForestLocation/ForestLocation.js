@@ -1,13 +1,14 @@
 import { Location } from "../Location.js";
 import { forestConfig } from "./config.js";
+import { L } from "../../../layout.js";
 
 export class ForestLocation extends Location {
   constructor(config) {
     config = config || {};
 
-    // Задаем цвета для леса
     config.bgColor = config.bgColor || forestConfig.bgColor;
     config.groundColor = config.groundColor || forestConfig.groundColor;
+    config.spawnInterval = config.spawnInterval || forestConfig.spawnInterval;
 
     super(config);
   }
@@ -15,13 +16,20 @@ export class ForestLocation extends Location {
   renderBackground(ctx) {
     super.renderBackground(ctx);
 
-    // «Деревья» — тёмные круги
+    // «Деревья» — тёмные круги, распределенные по всей видимой ширине
     ctx.fillStyle = "rgba(34,80,34,0.4)";
-    for (let i = 0; i < 8; i++) {
-      const x = (i * 197 + 50) % 1600;
-      const y = 220 + ((i * 71) % 360);
+    const treeCount = 10;
+
+    for (let i = 0; i < treeCount; i++) {
+      // x: от 0 до L.vw
+      const x = (i * L.vw) / (treeCount - 1);
+
+      const y = L.h * 0.2 + (((i * 37) % 60) / 100) * L.h;
+
+      const radius = L.h * 0.04 + ((i * 13) % 20);
+
       ctx.beginPath();
-      ctx.arc(x, y, 40 + ((i * 13) % 20), 0, Math.PI * 2);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
     }
   }

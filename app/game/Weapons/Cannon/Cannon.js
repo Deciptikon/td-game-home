@@ -2,8 +2,8 @@ import { Weapon } from "../Weapon.js";
 import { HeavyBullet } from "./HeavyBullet.js";
 
 export class Cannon extends Weapon {
-  constructor(x, y) {
-    super(x, y, 1.2, 40); // fireRate, damage
+  constructor(config, x, y) {
+    super(config, x, y);
   }
 
   fire(bullets) {

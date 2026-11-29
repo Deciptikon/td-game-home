@@ -15,14 +15,14 @@ export function init(root) {
 
   canvas.addEventListener("pointerdown", (e) => {
     const r = canvas.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * L.w;
+    const x = ((e.clientX - r.left) / r.width) * L.vw;
     const y = ((e.clientY - r.top) / r.height) * L.h;
     current?.onPointerDown?.(x, y);
   });
 
   canvas.addEventListener("pointerup", (e) => {
     const r = canvas.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * L.w;
+    const x = ((e.clientX - r.left) / r.width) * L.vw;
     const y = ((e.clientY - r.top) / r.height) * L.h;
     current?.onPointerUp?.(x, y);
   });
@@ -31,7 +31,7 @@ export function init(root) {
 
   canvas.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * L.w;
+    const x = ((e.clientX - r.left) / r.width) * L.vw;
     const y = ((e.clientY - r.top) / r.height) * L.h;
     current?.onPointerMove?.(x, y);
   });
@@ -77,7 +77,7 @@ function loop(now) {
   last = now;
   current?.update?.(dt);
   ctx.fillStyle = theme.bg;
-  ctx.fillRect(0, 0, L.w, L.h);
+  ctx.fillRect(0, 0, L.vw, L.h);
   current?.render?.(ctx);
   drawLog(ctx);
   requestAnimationFrame(loop);
